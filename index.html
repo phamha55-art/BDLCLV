@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Bình Đựng Lệ</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Thư viện tạo hiệu ứng pháo giấy (Confetti) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* === BIẾN MÀU SẮC & UI === */
+        :root {
+            --primary-yellow: #FFD54F;
+            --primary-blue: #0D47A1;
+            --primary-pink: #D81B60;
+            --bg-light: #F4F7F6;
+            --text-main: #333333;
+            --success: #4CAF50;
+            --success-bg: #E8F5E9;
+            --error: #F44336;
+            --error-bg: #FFEBEE;
+            --white: #FFFFFF;
+            --shadow: 0 4px 16px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        /* === CƠ BẢN === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+        h1, h2, h3, h4 {
+            color: var(--primary-blue);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* === HEADER (Thanh tiến độ & Đồng hồ) === */
+        header {
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 100;
+            padding: 10px 0;
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .progress-wrapper {
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-pink);
+            margin-bottom: 5px;
+        }
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-yellow);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .timer {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+            background: var(--primary-yellow);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        /* === HERO SECTION === */
+        .hero {
+            text-align: center;
+            margin: 40px 0;
+        }
+        .hero h1 {
+            font-size: 2rem;
+            color: var(--primary-pink);
+            margin-bottom: 5px;
+        }
+        .poem-box {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            font-style: italic;
+            font-size: 1.1rem;
+            position: relative;
+            border-left: 8px solid var(--primary-yellow);
+        }
+
+        /* === THÔNG TIN HỌC SINH === */
+        .student-info {
+            display: flex;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .student-info { flex-direction: column; gap: 15px; }
+        }
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+        .input-group input {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: var(--transition);
+            width: 100%;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 3px rgba(216, 27, 96, 0.1);
+        }
+
+        /* === CARD CÂU HỎI === */
+        .section-title {
+            background: var(--primary-blue);
+            color: var(--white);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            margin: 40px 0 20px 0;
+            font-size: 1.2rem;
+            border: 2px solid var(--primary-yellow);
+        }
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border-top: 5px solid transparent;
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--primary-pink);
+        }
+        .points-badge {
+            float: right;
+            background: var(--primary-yellow);
+            color: var(--primary-blue);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        /* === TƯƠNG TÁC KÉO THẢ (CLICK-TO-MOVE) === */
+        .instruction {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        .options-pool {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: #f0f4f8;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+        .draggable {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            border: 2px solid transparent;
+        }
+        .draggable:hover {
+            background: #1565C0;
+            transform: scale(1.05);
+        }
+        .draggable.active {
+            background: var(--primary-pink);
+            border-color: var(--primary-yellow);
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(216, 27, 96, 0.5);
+        }
+        
+        /* Dropzone Single (Nối) */
+        .match-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 15px;
+        }
+        @media (max-width: 600px) {
+            .match-row { flex-direction: column; align-items: stretch; gap: 5px; margin-bottom: 15px; }
+        }
+        .match-label {
+            flex: 1;
+            background: #e3f2fd;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .dropzone-single {
+            flex: 1;
+            min-height: 44px;
+            border: 2px dashed #90caf9;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .dropzone-single:hover {
+            background: #f0f8ff;
+        }
+        .dropzone-single .draggable {
+            margin: 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        /* Dropzone Multi (Nhóm) */
+        .group-container {
+            display: flex;
+            gap: 20px;
+        }
+        @media (max-width: 600px) {
+            .group-container { flex-direction: column; }
+        }
+        .dropzone-group {
+            flex: 1;
+            border: 2px dashed #90caf9;
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 120px;
+            cursor: pointer;
+        }
+        .dropzone-group h4 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+        }
+        .dropzone-group .draggable {
+            margin: 5px;
+            display: inline-block;
+        }
+
+        /* === TRẮC NGHIỆM & ĐÚNG SAI === */
+        .radio-option {
+            display: block;
+            margin-bottom: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .radio-option:hover {
+            background: #f9f9f9;
+        }
+        .radio-option input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+            accent-color: var(--primary-pink);
+        }
+        .radio-option.selected {
+            border-color: var(--primary-blue);
+            background: #e3f2fd;
+        }
+
+        .tf-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .tf-table th, .tf-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        .tf-table th:nth-child(2), .tf-table th:nth-child(3),
+        .tf-table td:nth-child(2), .tf-table td:nth-child(3) {
+            text-align: center;
+            width: 80px;
+        }
+
+        /* === NÚT BẤM === */
+        .actions {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 50px 0;
+        }
+        @media (max-width: 600px) {
+            .actions { flex-direction: column; }
+        }
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-submit {
+            background: var(--primary-blue);
+            color: var(--white);
+            box-shadow: 0 6px 0 #08306b;
+            flex: 2;
+        }
+        .btn-submit:hover { background: #1565C0; transform: translateY(2px); box-shadow: 0 4px 0 #08306b; }
+        .btn-submit:active { transform: translateY(6px); box-shadow: none; }
+        
+        .btn-reset {
+            background: var(--white);
+            color: var(--primary-pink);
+            border: 2px solid var(--primary-pink);
+            flex: 1;
+        }
+        .btn-reset:hover { background: var(--primary-pink); color: var(--white); }
+
+        /* === FEEDBACK (CHẤM ĐIỂM) === */
+        .card.correct-card { border-top-color: var(--success); }
+        .card.incorrect-card { border-top-color: var(--error); }
+        
+        .correct-ui { background-color: var(--success-bg) !important; border-color: var(--success) !important; }
+        .incorrect-ui { background-color: var(--error-bg) !important; border-color: var(--error) !important; }
+        
+        .feedback-msg {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none; /* Ẩn mặc định */
+            animation: fadeIn 0.5s ease;
+        }
+        .feedback-msg.show { display: block; }
+        .feedback-correct { color: var(--success); background: var(--success-bg); border-left: 4px solid var(--success); }
+        .feedback-incorrect { color: var(--error); background: var(--error-bg); border-left: 4px solid var(--error); }
+        .correct-answer-text { color: var(--success); font-weight: bold; margin-top: 5px; }
+
+        /* === MODAL KẾT QUẢ === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background: var(--white);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999;
+        }
+        .score-circle {
+            width: 120px; height: 120px;
+            background: var(--primary-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+            border: 5px solid #fff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .modal-stats { margin-bottom: 20px; font-size: 1.1rem; }
+        .modal-remark { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; }
+        .remark-xuat-sac { color: var(--primary-pink); }
+        .remark-tot { color: var(--success); }
+        .remark-can-luyen { color: #FF9800; }
+        .remark-xem-lai { color: var(--error); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Vô hiệu hóa pointer events khi đã chấm điểm */
+        .submitted .draggable { pointer-events: none; }
+        .submitted .dropzone-single, .submitted .dropzone-group { pointer-events: none; }
+        .submitted input[type="radio"] { pointer-events: none; }
+        .submitted .radio-option { pointer-events: none; }
+        .submitted input[type="text"] { pointer-events: none; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <div class="progress-wrapper">
+                <div class="progress-text">Đã hoàn thành <span id="progress-percent">0%</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            <div class="timer" id="timer">15:00</div>
+        </div>
+    </header>
+
+    <main class="container" id="main-content">
+        <div class="hero">
+            <h1>📖 PHIẾU HỌC TẬP TƯƠNG TÁC</h1>
+            <h2>Bài thơ: Bình đựng lệ</h2>
+            <p><strong>Tác giả:</strong> Chế Lan Viên</p>
+            
+            <div class="poem-box">
+                "Từ sâu thẳm không tên<br>
+                Vớt lên bình đựng lệ<br>
+                Người xưa ném nỗi đau vào bể<br>
+                Nhờ sóng triều vạn kỉ<br>
+                Lấp vùi trong lãng quên...<br><br>
+                Dù hoa chỉ một ngày<br>
+                Dù sóng kia vạn tuổi<br>
+                Dù đời nhiều chuyện rủi<br>
+                Mà rất nghèo cơ may<br>
+                Chiếc bình xưa vẫn đó"
+            </div>
+        </div>
+
+        <form id="quiz-form">
+            <!-- THÔNG TIN HỌC SINH -->
+            <div class="card" id="student-info-card">
+                <div class="student-info">
+                    <div class="input-group">
+                        <label for="student-name">Họ và tên học sinh: <span style="color:var(--error)">*</span></label>
+                        <input type="text" id="student-name" placeholder="Nhập họ và tên của em..." required>
+                    </div>
+                    <div class="input-group">
+                        <label for="student-class">Lớp: <span style="color:var(--error)">*</span></label>
+                        <input type="text" id="student-class" placeholder="Nhập lớp... (VD: 12A1)" required>
+                    </div>
+                </div>
+                <div class="feedback-msg feedback-incorrect" id="info-error-msg" style="margin-top: 15px;">
+                    ⚠️ Vui lòng nhập đầy đủ Họ tên và Lớp trước khi nộp bài!
+                </div>
+            </div>
+
+            <!-- PHẦN 1 -->
+            <div class="section-title">PHẦN 1: KÉO - THẢ (20 điểm)</div>
+            
+            <!-- CÂU 1 -->
+            <div class="card" id="card-q1">
+                <div class="points-badge">20đ</div>
+                <div class="question-title">Câu 1: Kéo đúng ý nghĩa cho các hình ảnh.</div>
+                <p class="instruction">💡 Hướng dẫn: Nhấn chọn một ý nghĩa ở khung xám, sau đó nhấn vào ô trống nét đứt tương ứng để điền.</p>
+                
+                <div class="options-pool" id="pool-q1">
+                    <div class="draggable" data-val="a">Biểu tượng lưu giữ nỗi đau và ký ức nhân loại</div>
+                    <div class="draggable" data-val="b">Nỗi đau của con người</div>
+                    <div class="draggable" data-val="c">Giá trị nghệ thuật còn mãi</div>
+                    <div class="draggable" data-val="d">Sự biến đổi của thời gian</div>
+                </div>
+
+                <div class="match-row">
+                    <div class="match-label">Bình đựng lệ</div>
+                    <div class="dropzone-single input-target" data-qid="q1" data-id="q1-1"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Nước mắt</div>
+                    <div class="dropzone-single input-target" data-qid="q1" data-id="q1-2"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Hoa văn trên bình</div>
+                    <div class="dropzone-single input-target" data-qid="q1" data-id="q1-3"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Vỏ ốc hóa vôi</div>
+                    <div class="dropzone-single input-target" data-qid="q1" data-id="q1-4"></div>
+                </div>
+                <div class="feedback-msg" id="fb-q1"></div>
+            </div>
+
+            <!-- CÂU 2 -->
+            <div class="card" id="card-q2">
+                <div class="points-badge">10đ</div>
+                <div class="question-title">Câu 2: Kéo các từ vào đúng nhóm.</div>
+                <p class="instruction">💡 Hướng dẫn: Nhấn chọn từ, sau đó nhấn vào bảng Nhóm tương ứng.</p>
+
+                <div class="options-pool" id="pool-q2">
+                    <div class="draggable" data-val="dau-kho">đau khổ</div>
+                    <div class="draggable" data-val="ky-uc">ký ức</div>
+                    <div class="draggable" data-val="nghe-thuat">nghệ thuật</div>
+                    <div class="draggable" data-val="thoi-gian">thời gian</div>
+                    <div class="draggable" data-val="hoi-sinh">hồi sinh</div>
+                    <div class="draggable" data-val="lang-quen">lãng quên</div>
+                </div>
+
+                <div class="group-container">
+                    <div class="dropzone-group input-target" data-qid="q2" data-id="q2-group1">
+                        <h4>Nhóm 1: Thuộc nội dung bài thơ</h4>
+                    </div>
+                    <div class="dropzone-group input-target" data-qid="q2" data-id="q2-group2">
+                        <h4>Nhóm 2: Không phải trọng tâm trực tiếp</h4>
+                    </div>
+                </div>
+                <div class="feedback-msg" id="fb-q2"></div>
+            </div>
+
+            <!-- PHẦN 2 -->
+            <div class="section-title">PHẦN 2: NỐI (20 điểm)</div>
+
+            <!-- CÂU 3 -->
+            <div class="card" id="card-q3">
+                <div class="points-badge">20đ</div>
+                <div class="question-title">Câu 3: Nối câu thơ với ý nghĩa tương ứng.</div>
+                <p class="instruction">💡 Nhấn chọn ý nghĩa bên dưới, sau đó nhấn vào ô trống cạnh câu thơ.</p>
+                
+                <div class="options-pool" id="pool-q3">
+                    <div class="draggable" data-val="a">Nghệ thuật lưu giữ ký ức</div>
+                    <div class="draggable" data-val="b">Con người gửi nỗi đau vào thời gian</div>
+                    <div class="draggable" data-val="c">Hiện vật tồn tại lâu hơn đời người</div>
+                    <div class="draggable" data-val="d">Ký ức được đánh thức</div>
+                </div>
+
+                <div class="match-row">
+                    <div class="match-label">"Vớt lên bình đựng lệ"</div>
+                    <div class="dropzone-single input-target" data-qid="q3" data-id="q3-1"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">"Người xưa ném nỗi đau vào bể"</div>
+                    <div class="dropzone-single input-target" data-qid="q3" data-id="q3-2"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">"Chiếc bình kia vẫn còn"</div>
+                    <div class="dropzone-single input-target" data-qid="q3" data-id="q3-3"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">"Người kia cầm lại nhớ"</div>
+                    <div class="dropzone-single input-target" data-qid="q3" data-id="q3-4"></div>
+                </div>
+                <div class="feedback-msg" id="fb-q3"></div>
+            </div>
+
+            <!-- CÂU 4 -->
+            <div class="card" id="card-q4">
+                <div class="points-badge">20đ</div>
+                <div class="question-title">Câu 4: Nối Biện pháp nghệ thuật với Tác dụng.</div>
+                
+                <div class="options-pool" id="pool-q4">
+                    <div class="draggable" data-val="a">Gợi nhiều tầng nghĩa</div>
+                    <div class="draggable" data-val="b">Tăng sức gợi hình</div>
+                    <div class="draggable" data-val="c">Làm nổi bật tư tưởng</div>
+                    <div class="draggable" data-val="d">Nhấn mạnh ý thơ</div>
+                </div>
+
+                <div class="match-row">
+                    <div class="match-label">Biểu tượng</div>
+                    <div class="dropzone-single input-target" data-qid="q4" data-id="q4-1"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Ẩn dụ</div>
+                    <div class="dropzone-single input-target" data-qid="q4" data-id="q4-2"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Đối lập</div>
+                    <div class="dropzone-single input-target" data-qid="q4" data-id="q4-3"></div>
+                </div>
+                <div class="match-row">
+                    <div class="match-label">Điệp cấu trúc</div>
+                    <div class="dropzone-single input-target" data-qid="q4" data-id="q4-4"></div>
+                </div>
+                <div class="feedback-msg" id="fb-q4"></div>
+            </div>
+
+            <!-- PHẦN 3 -->
+            <div class="section-title">PHẦN 3: TRẮC NGHIỆM (30 điểm)</div>
+
+            <!-- CÂU 5 -->
+            <div class="card" id="card-q5">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 5: Hình tượng trung tâm của bài thơ là gì?</div>
+                <label class="radio-option"><input type="radio" name="q5" value="A" class="input-target"> A. Biển</label>
+                <label class="radio-option"><input type="radio" name="q5" value="B" class="input-target"> B. Chiếc bình</label>
+                <label class="radio-option"><input type="radio" name="q5" value="C" class="input-target"> C. Hoa</label>
+                <label class="radio-option"><input type="radio" name="q5" value="D" class="input-target"> D. Dòng sông</label>
+                <div class="feedback-msg" id="fb-q5"></div>
+            </div>
+
+            <!-- CÂU 6 -->
+            <div class="card" id="card-q6">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 6: Chiếc bình tượng trưng cho điều gì?</div>
+                <label class="radio-option"><input type="radio" name="q6" value="A" class="input-target"> A. Thiên nhiên</label>
+                <label class="radio-option"><input type="radio" name="q6" value="B" class="input-target"> B. Chiến tranh</label>
+                <label class="radio-option"><input type="radio" name="q6" value="C" class="input-target"> C. Nơi lưu giữ nỗi đau và ký ức</label>
+                <label class="radio-option"><input type="radio" name="q6" value="D" class="input-target"> D. Tuổi trẻ</label>
+                <div class="feedback-msg" id="fb-q6"></div>
+            </div>
+
+            <!-- CÂU 7 -->
+            <div class="card" id="card-q7">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 7: Câu thơ "Chiếc bình kia vẫn còn" nhấn mạnh điều gì?</div>
+                <label class="radio-option"><input type="radio" name="q7" value="A" class="input-target"> A. Đồ vật bền hơn con người</label>
+                <label class="radio-option"><input type="radio" name="q7" value="B" class="input-target"> B. Đồ cổ rất đẹp</label>
+                <label class="radio-option"><input type="radio" name="q7" value="C" class="input-target"> C. Con người không già đi</label>
+                <label class="radio-option"><input type="radio" name="q7" value="D" class="input-target"> D. Biển không bao giờ đổi thay</label>
+                <div class="feedback-msg" id="fb-q7"></div>
+            </div>
+
+            <!-- CÂU 8 -->
+            <div class="card" id="card-q8">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 8: Thông điệp nổi bật của bài thơ là gì?</div>
+                <label class="radio-option"><input type="radio" name="q8" value="A" class="input-target"> A. Nên quên đi quá khứ</label>
+                <label class="radio-option"><input type="radio" name="q8" value="B" class="input-target"> B. Nghệ thuật lưu giữ giá trị tinh thần của nhân loại</label>
+                <label class="radio-option"><input type="radio" name="q8" value="C" class="input-target"> C. Cái đẹp chỉ thuộc về quá khứ</label>
+                <label class="radio-option"><input type="radio" name="q8" value="D" class="input-target"> D. Nỗi đau nên được xóa bỏ hoàn toàn</label>
+                <div class="feedback-msg" id="fb-q8"></div>
+            </div>
+
+            <!-- CÂU 9 -->
+            <div class="card" id="card-q9">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 9: Biện pháp nghệ thuật nổi bật nhất được sử dụng xuyên suốt bài thơ là:</div>
+                <label class="radio-option"><input type="radio" name="q9" value="A" class="input-target"> A. So sánh</label>
+                <label class="radio-option"><input type="radio" name="q9" value="B" class="input-target"> B. Nhân hóa</label>
+                <label class="radio-option"><input type="radio" name="q9" value="C" class="input-target"> C. Biểu tượng</label>
+                <label class="radio-option"><input type="radio" name="q9" value="D" class="input-target"> D. Hoán dụ</label>
+                <div class="feedback-msg" id="fb-q9"></div>
+            </div>
+
+            <!-- CÂU 10 -->
+            <div class="card" id="card-q10">
+                <div class="points-badge">5đ</div>
+                <div class="question-title">Câu 10: Ý nào dưới đây KHÔNG đúng khi nói về bài thơ?</div>
+                <label class="radio-option"><input type="radio" name="q10" value="A" class="input-target"> A. Bài thơ mang đậm chất suy ngẫm về thời gian.</label>
+                <label class="radio-option"><input type="radio" name="q10" value="B" class="input-target"> B. Chiếc bình tượng trưng cho sức sống của nghệ thuật.</label>
+                <label class="radio-option"><input type="radio" name="q10" value="C" class="input-target"> C. Nhà thơ phủ nhận hoàn toàn giá trị của quá khứ.</label>
+                <label class="radio-option"><input type="radio" name="q10" value="D" class="input-target"> D. Nghệ thuật có sức sống lâu dài hơn đời người.</label>
+                <div class="feedback-msg" id="fb-q10"></div>
+            </div>
+
+            <!-- PHẦN 4 -->
+            <div class="section-title">PHẦN 4: ĐÚNG / SAI (10 điểm)</div>
+
+            <div class="card" id="card-q11">
+                <div class="points-badge">10đ</div>
+                <div class="question-title">Câu 11: Đánh dấu Đúng hoặc Sai cho các nhận định sau:</div>
+                <div style="overflow-x:auto;">
+                    <table class="tf-table">
+                        <thead>
+                            <tr>
+                                <th>Nhận định</th>
+                                <th>Đúng</th>
+                                <th>Sai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1. Bình đựng lệ là một biểu tượng nghệ thuật.</td>
+                                <td><input type="radio" name="q11-1" value="D" class="input-target"></td>
+                                <td><input type="radio" name="q11-1" value="S" class="input-target"></td>
+                            </tr>
+                            <tr>
+                                <td>2. Bài thơ chỉ đơn thuần miêu tả về một chiếc bình cổ.</td>
+                                <td><input type="radio" name="q11-2" value="D" class="input-target"></td>
+                                <td><input type="radio" name="q11-2" value="S" class="input-target"></td>
+                            </tr>
+                            <tr>
+                                <td>3. Thời gian có thể làm mất đi con người nhưng không xóa hết được giá trị nghệ thuật.</td>
+                                <td><input type="radio" name="q11-3" value="D" class="input-target"></td>
+                                <td><input type="radio" name="q11-3" value="S" class="input-target"></td>
+                            </tr>
+                            <tr>
+                                <td>4. Nhà thơ khuyên con người hãy quên đi toàn bộ quá khứ.</td>
+                                <td><input type="radio" name="q11-4" value="D" class="input-target"></td>
+                                <td><input type="radio" name="q11-4" value="S" class="input-target"></td>
+                            </tr>
+                            <tr>
+                                <td>5. Nỗi đau có thể trở thành giá trị tinh thần thiêng liêng khi được lưu giữ trong nghệ thuật.</td>
+                                <td><input type="radio" name="q11-5" value="D" class="input-target"></td>
+                                <td><input type="radio" name="q11-5" value="S" class="input-target"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="feedback-msg" id="fb-q11"></div>
+            </div>
+
+            <!-- PHẦN 5 -->
+            <div class="section-title">PHẦN 5: TÌNH HUỐNG (20 điểm)</div>
+
+            <!-- CÂU 12 -->
+            <div class="card" id="card-q12">
+                <div class="points-badge">10đ</div>
+                <div class="question-title">Câu 12: Một nhóm học sinh thảo luận: "Quá khứ đau buồn nên quên đi hoàn toàn để hướng tới tương lai". Theo tinh thần bài thơ, em sẽ phản hồi thế nào?</div>
+                <label class="radio-option"><input type="radio" name="q12" value="A" class="input-target"> A. Hoàn toàn đồng ý, giữ lại quá khứ chỉ làm ta thêm buồn bã.</label>
+                <label class="radio-option"><input type="radio" name="q12" value="B" class="input-target"> B. Không đồng ý, vì ký ức đau buồn cũng giúp con người trưởng thành và nghệ thuật lưu giữ những giá trị ấy.</label>
+                <label class="radio-option"><input type="radio" name="q12" value="C" class="input-target"> C. Chỉ nên giữ lại những kỷ niệm vui vẻ, còn nỗi đau thì phải xóa sạch.</label>
+                <div class="feedback-msg" id="fb-q12"></div>
+            </div>
+
+            <!-- CÂU 13 -->
+            <div class="card" id="card-q13">
+                <div class="points-badge">10đ</div>
+                <div class="question-title">Câu 13: Nếu trường tổ chức một buổi triển lãm các hiện vật lịch sử (như những "chiếc bình xưa"), hành động nào sau đây thể hiện sự trân trọng phù hợp nhất?</div>
+                <label class="radio-option"><input type="radio" name="q13" value="A" class="input-target"> A. Xem lướt qua vì chúng là những đồ vật cũ kỹ, không có ích cho hiện tại.</label>
+                <label class="radio-option"><input type="radio" name="q13" value="B" class="input-target"> B. Chỉ chụp ảnh để đăng lên mạng xã hội cho đẹp.</label>
+                <label class="radio-option"><input type="radio" name="q13" value="C" class="input-target"> C. Tìm hiểu câu chuyện phía sau mỗi hiện vật để hiểu giá trị lịch sử và con người.</label>
+                <div class="feedback-msg" id="fb-q13"></div>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="actions">
+                <button type="button" class="btn btn-submit" id="btn-submit">
+                    ⭐ CHẤM ĐIỂM
+                </button>
+                <button type="button" class="btn btn-reset" id="btn-reset">
+                    🔄 LÀM LẠI
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- KẾT QUẢ MODAL -->
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <h2>KẾT QUẢ CỦA BẠN</h2>
+            <h3 id="modal-student-name" style="color: var(--primary-blue); margin-bottom: 20px; font-weight: 600;"></h3>
+            <div class="score-circle">
+                <span id="final-score">0</span><span style="font-size: 1rem;">/10</span>
+            </div>
+            <div class="modal-remark" id="modal-remark"></div>
+            <div class="modal-stats">
+                <p>Tổng điểm gốc: <b id="raw-score-text">0/130</b></p>
+                <p>Số thao tác đúng: <b id="correct-count">0</b></p>
+                <p>Số thao tác sai/thiếu: <b id="incorrect-count">0</b></p>
+            </div>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+            <p style="font-size: 0.9rem; color: #666;">Hãy đóng bảng này và kéo lên trên để xem chi tiết đáp án từng câu nhé!</p>
+        </div>
+    </div>
+
+    <script>
+        // === ĐÁP ÁN CHUẨN ===
+        // Điểm gốc: Q1(20), Q2(10), Q3(20), Q4(20), Q5-10(6x5=30), Q11(5x2=10), Q12-13(2x10=20) -> Tổng 130đ
+        const CORRECT_ANSWERS = {
+            q1: { "q1-1": "a", "q1-2": "b", "q1-3": "c", "q1-4": "d" }, // 4 ý x 5đ = 20đ
+            q2: { "q2-group1": ["dau-kho", "ky-uc", "nghe-thuat", "thoi-gian"], "q2-group2": ["hoi-sinh", "lang-quen"] }, // Tổng 10đ
+            q3: { "q3-1": "a", "q3-2": "b", "q3-3": "c", "q3-4": "d" }, // 4 ý x 5đ = 20đ
+            q4: { "q4-1": "a", "q4-2": "b", "q4-3": "c", "q4-4": "d" }, // 4 ý x 5đ = 20đ
+            q5: "B", q6: "C", q7: "A", q8: "B", q9: "C", q10: "C", // 6 câu x 5đ = 30đ
+            q11: { "q11-1": "D", "q11-2": "S", "q11-3": "D", "q11-4": "S", "q11-5": "D" }, // 5 ý x 2đ = 10đ
+            q12: "B", q13: "C" // 2 câu x 10đ = 20đ
+        };
+
+        const TOTAL_RAW_SCORE = 130;
+        let isSubmitted = false;
+
+        // === HỆ THỐNG CLICK-TO-MOVE (Tương tự Drag-Drop nhưng 100% thân thiện Mobile) ===
+        let activeDraggable = null;
+
+        document.querySelectorAll('.draggable').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (isSubmitted) return;
+                e.stopPropagation();
+                
+                // Nếu click lại chính nó -> bỏ chọn
+                if (activeDraggable === this) {
+                    this.classList.remove('active');
+                    activeDraggable = null;
+                    return;
+                }
+                
+                // Bỏ active cũ, gán active mới
+                if (activeDraggable) activeDraggable.classList.remove('active');
+                this.classList.add('active');
+                activeDraggable = this;
+            });
+        });
+
+        // Xử lý khi click vào Dropzone
+        document.querySelectorAll('.dropzone-single, .dropzone-group').forEach(zone => {
+            zone.addEventListener('click', function() {
+                if (isSubmitted) return;
+                
+                if (activeDraggable) {
+                    // Nếu là ô đơn (chỉ chứa 1 item)
+                    if (this.classList.contains('dropzone-single')) {
+                        // Nếu đã có item bên trong, trả nó về Pool tương ứng
+                        if (this.children.length > 0) {
+                            let existingItem = this.children[0];
+                            let poolId = "pool-" + this.dataset.qid;
+                            document.getElementById(poolId).appendChild(existingItem);
+                        }
+                        this.appendChild(activeDraggable);
+                    } 
+                    // Nếu là ô nhóm (chứa nhiều item)
+                    else {
+                        this.appendChild(activeDraggable);
+                    }
+                    
+                    activeDraggable.classList.remove('active');
+                    activeDraggable = null;
+                    updateProgress();
+                } else if (this.children.length > 0) {
+                    // Nếu click vào ô đã có sẵn item mà không cầm item nào -> trả item cuối cùng về pool
+                    let lastChild = this.children[this.children.length - 1];
+                    let poolId = "pool-" + this.dataset.qid;
+                    // Lấy pool, nếu dropzone nằm trong form thì return child
+                    if(lastChild && lastChild.classList.contains('draggable')){
+                        document.getElementById(poolId).appendChild(lastChild);
+                        updateProgress();
+                    }
+                }
+            });
+        });
+
+        // Click vùng ngoài để bỏ chọn
+        document.addEventListener('click', (e) => {
+            if (!e.target.classList.contains('draggable') && activeDraggable) {
+                activeDraggable.classList.remove('active');
+                activeDraggable = null;
+            }
+        });
+
+        // CSS cho radio options
+        document.querySelectorAll('.radio-option input').forEach(input => {
+            input.addEventListener('change', function() {
+                if (isSubmitted) return;
+                let name = this.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+                    inp.closest('.radio-option').classList.remove('selected');
+                });
+                this.closest('.radio-option').classList.add('selected');
+                updateProgress();
+            });
+        });
+        
+        // Bắt sự kiện change cho bảng tf
+        document.querySelectorAll('.tf-table input').forEach(input => {
+            input.addEventListener('change', updateProgress);
+        });
+
+        // === THANH TIẾN ĐỘ ===
+        function updateProgress() {
+            if (isSubmitted) return;
+            // Tổng số thao tác cần làm = 28 (4 cho Q1, 6 cho Q2, 4 cho Q3, 4 cho Q4, 6 Trắc nghiệm, 5 Đúng Sai, 2 Tình huống)
+            let totalInputs = 31; 
+            let filledInputs = 0;
+
+            // Đếm Dropzone Single (Q1, Q3, Q4)
+            document.querySelectorAll('.dropzone-single').forEach(z => { if(z.children.length > 0) filledInputs++; });
+            // Đếm Dropzone Group (Q2) - Đếm tổng số thẻ trong các group
+            document.querySelectorAll('.dropzone-group .draggable').forEach(d => filledInputs++);
+            // Đếm Radio (Q5-Q10, Q12-Q13)
+            ['q5','q6','q7','q8','q9','q10','q12','q13'].forEach(q => {
+                if(document.querySelector(`input[name="${q}"]:checked`)) filledInputs++;
+            });
+            // Đếm Radio (Q11)
+            for(let i=1; i<=5; i++){
+                if(document.querySelector(`input[name="q11-${i}"]:checked`)) filledInputs++;
+            }
+
+            let percent = Math.min(Math.round((filledInputs / totalInputs) * 100), 100);
+            document.getElementById('progress-percent').innerText = percent + '%';
+            document.getElementById('progress-fill').style.width = percent + '%';
+        }
+
+        // === ĐỒNG HỒ ===
+        let timeRemaining = 15 * 60; // 15 phút
+        let timerInterval = setInterval(() => {
+            if (isSubmitted) return;
+            timeRemaining--;
+            let m = Math.floor(timeRemaining / 60);
+            let s = timeRemaining % 60;
+            document.getElementById('timer').innerText = `${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+            
+            if (timeRemaining <= 60) {
+                document.getElementById('timer').style.backgroundColor = 'var(--error)';
+                document.getElementById('timer').style.color = '#fff';
+            }
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                gradeQuiz();
+            }
+        }, 1000);
+
+        // === CHẤM ĐIỂM ===
+        function gradeQuiz() {
+            if (isSubmitted) return;
+
+            // KIỂM TRA THÔNG TIN HỌC SINH
+            let sName = document.getElementById('student-name');
+            let sClass = document.getElementById('student-class');
+            let infoErrorMsg = document.getElementById('info-error-msg');
+            let isValid = true;
+
+            if (!sName.value.trim()) {
+                sName.style.borderColor = 'var(--error)';
+                isValid = false;
+            } else {
+                sName.style.borderColor = '#e0e0e0';
+            }
+
+            if (!sClass.value.trim()) {
+                sClass.style.borderColor = 'var(--error)';
+                isValid = false;
+            } else {
+                sClass.style.borderColor = '#e0e0e0';
+            }
+
+            if (!isValid) {
+                infoErrorMsg.style.display = 'block';
+                document.getElementById('student-info-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return; // Dừng việc chấm điểm nếu thiếu thông tin
+            } else {
+                infoErrorMsg.style.display = 'none';
+            }
+
+            isSubmitted = true;
+            document.getElementById('quiz-form').classList.add('submitted');
+            clearInterval(timerInterval);
+
+            let rawScore = 0;
+            let correctCount = 0;
+            let incorrectCount = 0;
+
+            // Helper format feedback
+            const showFeedback = (id, isCorrect, msg) => {
+                const fb = document.getElementById(id);
+                fb.classList.add('show');
+                if (isCorrect) {
+                    fb.className = 'feedback-msg show feedback-correct';
+                    fb.innerHTML = `✔ ${msg || 'Chính xác!'}`;
+                } else {
+                    fb.className = 'feedback-msg show feedback-incorrect';
+                    fb.innerHTML = `✖ Chưa chính xác. <div class="correct-answer-text">Đáp án đúng: ${msg}</div>`;
+                }
+            }
+
+            // Chấm Q1, Q3, Q4 (Nối 1-1)
+            ['q1', 'q3', 'q4'].forEach(qid => {
+                let qScore = 0;
+                let isFullCorrect = true;
+                let correctAnswersText = [];
+                let pointsPerItem = 5;
+
+                for (let key in CORRECT_ANSWERS[qid]) {
+                    let expectedVal = CORRECT_ANSWERS[qid][key];
+                    let dropzone = document.getElementById(key);
+                    let actualVal = dropzone.children.length > 0 ? dropzone.children[0].dataset.val : null;
+                    
+                    if (actualVal === expectedVal) {
+                        qScore += pointsPerItem;
+                        correctCount++;
+                        dropzone.classList.add('correct-ui');
+                    } else {
+                        isFullCorrect = false;
+                        incorrectCount++;
+                        dropzone.classList.add('incorrect-ui');
+                        // Lấy text của draggable đúng
+                        let correctElement = document.querySelector(`.draggable[data-val="${expectedVal}"]`);
+                        let text = correctElement ? correctElement.innerText : expectedVal;
+                        correctAnswersText.push(`Ô "${dropzone.previousElementSibling.innerText}" nối với: "${text}"`);
+                    }
+                }
+                rawScore += qScore;
+                document.getElementById(`card-${qid}`).classList.add(isFullCorrect ? 'correct-card' : 'incorrect-card');
+                
+                if (isFullCorrect) {
+                    showFeedback(`fb-${qid}`, true);
+                } else {
+                    showFeedback(`fb-${qid}`, false, "<br>" + correctAnswersText.join("<br>"));
+                }
+            });
+
+            // Chấm Q2 (Nhóm)
+            let q2Score = 0;
+            let q2FullCorrect = true;
+            let q2TotalWords = 6;
+            let scorePerWord = 10 / 6; // Tổng 10 điểm cho 6 từ
+            let q2Mistakes = [];
+
+            for (let group in CORRECT_ANSWERS.q2) {
+                let dropzone = document.getElementById(group);
+                let expectedArray = CORRECT_ANSWERS.q2[group];
+                let actualElements = Array.from(dropzone.querySelectorAll('.draggable'));
+                
+                actualElements.forEach(el => {
+                    if (expectedArray.includes(el.dataset.val)) {
+                        q2Score += scorePerWord;
+                        correctCount++;
+                        el.style.backgroundColor = 'var(--success)';
+                        el.style.borderColor = 'var(--success)';
+                    } else {
+                        q2FullCorrect = false;
+                        incorrectCount++;
+                        el.style.backgroundColor = 'var(--error)';
+                        el.style.borderColor = 'var(--error)';
+                    }
+                });
+            }
+            // Trừ điểm cho những thẻ không được kéo
+            let unplacedCount = document.getElementById('pool-q2').children.length;
+            incorrectCount += unplacedCount;
+            if(unplacedCount > 0) q2FullCorrect = false;
+
+            rawScore += Math.round(q2Score); // Làm tròn điểm câu này
+            document.getElementById('card-q2').classList.add(q2FullCorrect ? 'correct-card' : 'incorrect-card');
+            if (q2FullCorrect) {
+                showFeedback('fb-q2', true);
+            } else {
+                showFeedback('fb-q2', false, "Nhóm 1 gồm: đau khổ, ký ức, nghệ thuật, thời gian.<br>Nhóm 2 gồm: hồi sinh, lãng quên.");
+            }
+
+            // Chấm Trắc nghiệm & Tình huống (Q5-Q10, Q12-Q13)
+            let multiChoiceQs = [
+                {id: 'q5', pts: 5}, {id: 'q6', pts: 5}, {id: 'q7', pts: 5}, {id: 'q8', pts: 5}, 
+                {id: 'q9', pts: 5}, {id: 'q10', pts: 5}, {id: 'q12', pts: 10}, {id: 'q13', pts: 10}
+            ];
+            
+            multiChoiceQs.forEach(q => {
+                let selected = document.querySelector(`input[name="${q.id}"]:checked`);
+                let expected = CORRECT_ANSWERS[q.id];
+                let card = document.getElementById(`card-${q.id}`);
+                
+                // Highlight đáp án đúng
+                let correctLabel = document.querySelector(`input[name="${q.id}"][value="${expected}"]`).closest('.radio-option');
+                
+                if (selected && selected.value === expected) {
+                    rawScore += q.pts;
+                    correctCount++;
+                    card.classList.add('correct-card');
+                    selected.closest('.radio-option').classList.add('correct-ui');
+                    showFeedback(`fb-${q.id}`, true);
+                } else {
+                    incorrectCount++;
+                    card.classList.add('incorrect-card');
+                    if (selected) selected.closest('.radio-option').classList.add('incorrect-ui');
+                    correctLabel.style.border = "2px dashed var(--success)";
+                    let correctText = correctLabel.innerText.trim();
+                    showFeedback(`fb-${q.id}`, false, correctText);
+                }
+            });
+
+            // Chấm Q11 (Đúng/Sai)
+            let q11Score = 0;
+            let q11FullCorrect = true;
+            for(let i=1; i<=5; i++) {
+                let qName = `q11-${i}`;
+                let selected = document.querySelector(`input[name="${qName}"]:checked`);
+                let expected = CORRECT_ANSWERS.q11[qName];
+                
+                if (selected && selected.value === expected) {
+                    q11Score += 2; // 2đ/ý
+                    correctCount++;
+                    selected.closest('td').style.backgroundColor = 'var(--success-bg)';
+                } else {
+                    q11FullCorrect = false;
+                    incorrectCount++;
+                    if(selected) selected.closest('td').style.backgroundColor = 'var(--error-bg)';
+                    let correctTd = document.querySelector(`input[name="${qName}"][value="${expected}"]`).closest('td');
+                    correctTd.style.border = "2px solid var(--success)";
+                }
+            }
+            rawScore += q11Score;
+            document.getElementById('card-q11').classList.add(q11FullCorrect ? 'correct-card' : 'incorrect-card');
+            if (q11FullCorrect) {
+                showFeedback('fb-q11', true);
+            } else {
+                let ansStr = "1: Đúng, 2: Sai, 3: Đúng, 4: Sai, 5: Đúng";
+                showFeedback('fb-q11', false, ansStr);
+            }
+
+            // Tính điểm hệ 10
+            let finalScoreBase10 = (rawScore / TOTAL_RAW_SCORE) * 10;
+            // Làm tròn 1 chữ số thập phân, nếu nguyên thì bỏ .0
+            finalScoreBase10 = Math.round(finalScoreBase10 * 10) / 10; 
+
+            // Cập nhật UI Modal
+            document.getElementById('modal-student-name').innerText = `Học sinh: ${sName.value.trim()} - Lớp: ${sClass.value.trim()}`;
+            document.getElementById('raw-score-text').innerText = `${rawScore}/${TOTAL_RAW_SCORE}`;
+            document.getElementById('correct-count').innerText = correctCount;
+            document.getElementById('incorrect-count').innerText = incorrectCount;
+            document.getElementById('final-score').innerText = finalScoreBase10;
+
+            let remarkEl = document.getElementById('modal-remark');
+            if (finalScoreBase10 >= 9) {
+                remarkEl.innerHTML = "🎉 Xuất sắc!";
+                remarkEl.className = "modal-remark remark-xuat-sac";
+                fireConfetti();
+            } else if (finalScoreBase10 >= 7) {
+                remarkEl.innerHTML = "👏 Tốt!";
+                remarkEl.className = "modal-remark remark-tot";
+            } else if (finalScoreBase10 >= 5) {
+                remarkEl.innerHTML = "💪 Cần luyện thêm!";
+                remarkEl.className = "modal-remark remark-can-luyen";
+            } else {
+                remarkEl.innerHTML = "📚 Xem lại bài nhé!";
+                remarkEl.className = "modal-remark remark-xem-lai";
+            }
+
+            document.getElementById('result-modal').classList.add('active');
+        }
+
+        // Hiệu ứng pháo giấy
+        function fireConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // LÀM LẠI
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            if(confirm("Bạn có chắc chắn muốn làm lại từ đầu? Mọi kết quả sẽ bị xóa.")) {
+                location.reload(); // Cách sạch sẽ nhất để reset toàn bộ trạng thái JS & CSS
+            }
+        });
+
+        // BIND EVENTS
+        document.getElementById('btn-submit').addEventListener('click', gradeQuiz);
+        document.getElementById('modal-close').addEventListener('click', () => {
+            document.getElementById('result-modal').classList.remove('active');
+        });
+
+    </script>
+</body>
+</html>
